@@ -30,3 +30,22 @@ La liste est dans la clé "response". Trois champs d'un équipement : hostname, 
 - En-têtes : X-Auth-Token (jeton), Accept: application/json
 - Code : 200 OK
 - Corps : un JSON avec la clé "response", qui contient une liste d'un seul élément (hostname "sw1", managementIpAddress 10.10.20.175, reachabilityStatus Reachable), et "version": "1.0"
+
+
+## Niveau 1 : Premier script Python, l'inventaire
+
+### Question 1 : le paramètre timeout
+timeout fixe le temps maximal d'attente d'une réponse (ici 15 secondes). Sans lui, requests n'impose aucun délai : si la sandbox cesse de répondre, le script reste bloqué indéfiniment. Avec lui, une exception Timeout est levée et le script affiche un message clair.
+
+### Question 2 : raise_for_status()
+Elle lève une exception HTTPError quand le code de retour est une erreur (4xx ou 5xx, par exemple 401 ou 404). Sans elle, le script traiterait une réponse d'erreur comme une réponse normale et planterait plus loin, avec un message difficile à comprendre.
+
+### Question 3 : mots de passe dans .env
+Le fichier .env est exclu de Git par le .gitignore : les secrets ne sont donc pas publiés avec le code, ni conservés dans l'historique. Le même code fonctionne aussi avec d'autres identifiants ou d'autres environnements, sans le modifier.
+
+### Question 4 : verify=False
+Le certificat du serveur n'est plus vérifié : le client ne peut plus s'assurer qu'il parle au vrai serveur. En production, un attaquant placé sur le chemin (attaque de l'homme du milieu) pourrait se faire passer pour le contrôleur et récupérer les identifiants ou le jeton. Sur les sandboxes, on l'accepte parce que leur certificat est auto-signé.
+
+### Preuves
+- captures/niveau1_inventaire.png : script exécuté sur la sandbox réelle (4 équipements).
+- captures/niveau1_faux_mdp.png : message obtenu avec un faux mot de passe.
