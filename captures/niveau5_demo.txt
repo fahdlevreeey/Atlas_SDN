@@ -1,0 +1,36 @@
+Routeur Loopback193 : absente
+Datacenter Atlas-E93 : absent
+Déploiement de l'application de l'étudiant E93
+[1/3] Routeur
+Loopback193 créée (HTTP 201)
+[2/3] Datacenter
+Tenant Atlas-E93 créé (HTTP 200)
+[3/3] Vérification
+Vérification OK : Loopback193 10.100.93.1/255.255.255.255 Projet Atlas - etudiant E93
+fvAEPg    db
+fvAEPg    web
+fvBD      bd-boutique
+fvCtx     vrf-prod
+vzBrCP    web-vers-db
+Vérification OK : 5 objets ACI relus
+Déploiement de l'application de l'étudiant E93
+[1/3] Routeur
+  Loopback193 déjà là
+[2/3] Datacenter
+  Atlas-E93 déjà là
+[3/3] Vérification
+Vérification OK : Loopback193 10.100.93.1/255.255.255.255 Projet Atlas - etudiant E93
+fvAEPg    db
+fvAEPg    web
+fvBD      bd-boutique
+fvCtx     vrf-prod
+vzBrCP    web-vers-db
+Vérification OK : 5 objets ACI relus
+Routeur Loopback193 : présente
+Datacenter Atlas-E93 : présent
+Loopback193 supprimée (HTTP 204)
+Tenant Atlas-E93 supprimé (HTTP 200)
+Loopback193 déjà absente (HTTP 404), rien à faire
+Tenant Atlas-E93 déjà absent, rien à faire
+Routeur Loopback193 : absente
+Datacenter Atlas-E93 : absent

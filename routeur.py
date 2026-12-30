@@ -146,6 +146,10 @@ def supprimer():
 
 
 
+def loopback_existe():
+    return any(i["name"] == nom_loopback() for i in interfaces())
+
+
 ACTIONS = {"lire": lire, "creer": creer, "verifier": verifier,
            "netconf": netconf, "supprimer": supprimer}
 ORDRE_DEFAUT = ["lire", "creer", "verifier", "netconf"]

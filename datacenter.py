@@ -145,6 +145,10 @@ def supprimer(session):
     print(f"Tenant {nom} supprimé (HTTP {code})")
 
 
+def tenant_existe(session):
+    return nom_tenant() in lister_tenants(session)
+
+
 ACTIONS = {"lister": lister, "deployer": deployer,
            "verifier": verifier, "supprimer": supprimer}
 ORDRE_DEFAUT = ["lister", "deployer", "verifier"]

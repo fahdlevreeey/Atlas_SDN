@@ -56,9 +56,13 @@ def exporter_csv(liste, fichier="inventaire.csv"):
                                e.get("reachabilityStatus") or "-"])
 
 
-if __name__ == "__main__":
+def principal():
     token = executer(jeton)
     liste = executer(equipements, token)
     afficher_tableau(liste)
     exporter_csv(liste)
     print("fichier : inventaire.csv")
+
+
+if __name__ == "__main__":
+    principal()

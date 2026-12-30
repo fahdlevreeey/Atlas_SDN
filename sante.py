@@ -84,7 +84,7 @@ def construire_rapport(reseau, clients, liste_equipements, liste_incidents):
     return "\n".join(lignes) + "\n"
 
 
-if __name__ == "__main__":
+def principal():
     token = executer(jeton)
     reseau = executer(sante_reseau, token)
     clients = executer(sante_clients, token)
@@ -95,3 +95,7 @@ if __name__ == "__main__":
         f.write(rapport)
     print(rapport)
     print("fichier : rapport_sante.md")
+
+
+if __name__ == "__main__":
+    principal()
