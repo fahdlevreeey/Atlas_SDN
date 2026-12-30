@@ -1,0 +1,2 @@
+Loopback193 supprimée (HTTP 204)
+Loopback193 déjà absente (HTTP 404), rien à faire
