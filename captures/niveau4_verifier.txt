@@ -1,0 +1,6 @@
+fvAEPg    db
+fvAEPg    web
+fvBD      bd-boutique
+fvCtx     vrf-prod
+vzBrCP    web-vers-db
+Vérification OK : 5 objets ACI relus

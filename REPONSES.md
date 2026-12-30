@@ -78,3 +78,64 @@ une information directement exploitable.
 `captures/niveau2_rapport_seuil100.md` (seuil à 100, en mode plan B, score 75 :
 l'alerte de score apparaît). Le score réel de la sandbox vaut 100 ; la règle étant
 « strictement inférieur », l'alerte ne peut apparaître en réel qu'avec un seuil supérieur à 100.
+
+
+## Niveau 3 — Configurer un routeur IOS XE
+
+**1. `creer` lancé deux fois : quels codes, et pourquoi ?**
+Le premier appel renvoie 201 (Created) : la Loopback193 n'existait pas, elle est créée.
+Le second renvoie 204 (No Content) : elle existe déjà, le PUT la remplace par une
+configuration identique, sans corps de réponse. Le PUT est donc idempotent.
+
+**2. PUT, PATCH ou POST pour créer une interface ?**
+PUT envoie la configuration complète d'un objet à son URL exacte
+(`.../interface=Loopback193`) : il crée ou remplace, et on peut le rejouer sans effet de bord.
+PATCH ne modifie qu'une partie d'un objet existant. POST crée un objet enfant dans une
+collection, sans nom d'URL choisi par le client, et rejoué il peut créer un doublon.
+Ici le nom de l'interface est connu : PUT convient.
+
+**3. Loopback en RESTCONF JSON et en NETCONF XML : même modèle YANG ?**
+Oui : `ietf-interfaces` (et `ietf-ip` pour l'adresse). Seul l'encodage change : JSON avec
+des préfixes de module (`ietf-interfaces:interface`) sur HTTPS, XML avec des espaces de noms
+(`xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces"`) sur SSH port 830.
+
+**4. `show running-config interface Loopback193` en SSH**
+Après la suppression, IOS XE répond `% Invalid input detected` : l'interface n'existe plus,
+ce qui confirme la suppression par une troisième voie, la ligne de commande.
+
+**Preuves.** `captures/niveau3_avant.txt`, `niveau3_creer.txt`, `niveau3_apres.txt`,
+`niveau3_verifier.txt`, `niveau3_netconf.txt`, `niveau3_supprimer.txt`,
+`niveau3_apres_suppression.txt`, `niveau3_enchainement.txt`.
+
+
+## Niveau 4 — Datacenter SDN avec ACI
+
+**1. `deployer` lancé deux fois : que se passe-t-il ? Pourquoi est-ce une qualité ?**
+Le premier appel crée le tenant (HTTP 200, « créé »). Le second renvoie aussi HTTP 200
+(« mis à jour ») : l'APIC compare le modèle envoyé avec l'état existant et ne change rien
+puisque tout est identique ; il n'y a ni erreur ni doublon (un seul Atlas-E93 dans la liste).
+C'est une qualité (idempotence) : on peut relancer le déploiement sans risque, après une
+coupure ou pour corriger une dérive.
+
+**2. Quel EPG fournit le contrat, lequel le consomme ? Et un flux HTTP de web vers db ?**
+L'EPG `db` fournit le contrat `web-vers-db` (objet `fvRsProv`) et l'EPG `web` le consomme
+(`fvRsCons`). Le contrat n'autorise que le filtre `postgresql` (TCP 5432). Un flux HTTP
+(TCP 80) de web vers db n'est pas dans ce filtre : il est donc bloqué, comme tout trafic
+entre EPG sans contrat.
+
+**3. Lien entre l'interface web de l'APIC et mon JSON ?**
+Chaque élément de l'arbre de l'interface correspond à un objet du JSON : le tenant
+(`fvTenant`), la VRF (`fvCtx`), le bridge domain (`fvBD`), le sous-réseau (`fvSubnet`),
+le profil d'application (`fvAp`), les EPG (`fvAEPg`), le filtre (`vzFilter`) et le contrat
+(`vzBrCP`). Les liens (EPG vers bridge domain, contrat fourni/consommé) correspondent aux
+objets `fvRs...`. L'interface n'est qu'une autre vue des mêmes objets, identifiés par leur
+DN, par exemple `uni/tn-Atlas-E93/ap-boutique/epg-web`.
+
+**4. Comparaison avec le niveau 3.**
+Au niveau 4 on décrit une intention : l'état voulu de tout le réseau applicatif (tenant,
+réseaux, groupes, règles de communication), en un seul appel, et le contrôleur se charge de
+la configurer sur les équipements. Au niveau 3 on configure un équipement précis, ressource
+par ressource (une interface d'un routeur), en lui indiquant exactement quoi écrire.
+
+**Preuves.** `captures/niveau4_verifier.txt`, `niveau4_supprimer.txt`,
+`niveau4_redeployer.txt`, `niveau4_deployer.txt`, `niveau4_apic_tenant.png`.
