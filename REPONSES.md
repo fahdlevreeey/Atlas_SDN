@@ -49,3 +49,32 @@ Le certificat du serveur n'est plus vérifié : le client ne peut plus s'assurer
 ### Preuves
 - captures/niveau1_inventaire.png : script exécuté sur la sandbox réelle (4 équipements).
 - captures/niveau1_faux_mdp.png : message obtenu avec un faux mot de passe.
+
+## Niveau 2 — Superviser le campus
+
+**1. Les trois ressources ont-elles la même structure ? Laquelle est la plus difficile à lire ?**
+Non. `network-health` renvoie dans `response` une liste d'un élément avec des compteurs
+à plat (`healthScore`, `goodCount`, `badCount`...). `issues` renvoie une liste d'incidents
+(vide sur ma sandbox, `totalCount` à "0"). `client-health` est la plus difficile : les
+données sont imbriquées (`response[0].scoreDetail`), le type de client (ALL, WIRED, WIRELESS)
+est caché dans `scoreCategory.value`, et WIRED et WIRELESS contiennent en plus une
+sous-liste `scoreList` (POOR, FAIR, GOOD...). Il faut parcourir la liste pour la
+réorganiser par type.
+
+**2. Combien de requêtes ? Comment accélérer un lancement toutes les 5 minutes ?**
+5 requêtes par exécution : jeton, santé du réseau, santé des clients, incidents, équipements.
+Pour la rendre plus rapide : réutiliser le jeton tant qu'il est valide au lieu d'en
+redemander un à chaque fois, lancer les 4 lectures en parallèle (threads), et ne demander
+que les données utiles (filtres de l'API) ; ne relire un équipement que si son état a changé.
+
+**3. Comparaison avec la supervision SNMP.**
+SNMP interroge chaque équipement séparément et renvoie des compteurs bruts (octets,
+erreurs) qu'il faut interpréter soi-même. Catalyst Center centralise tout dans une
+seule API REST/JSON, calcule des scores de santé, regroupe les clients, et corrèle les
+problèmes en incidents classés par priorité (P1 à P4). On passe de la donnée brute à
+une information directement exploitable.
+
+**Preuves.** `captures/niveau2_rapport.md` (sandbox réelle, aucune alerte) et
+`captures/niveau2_rapport_seuil100.md` (seuil à 100, en mode plan B, score 75 :
+l'alerte de score apparaît). Le score réel de la sandbox vaut 100 ; la règle étant
+« strictement inférieur », l'alerte ne peut apparaître en réel qu'avec un seuil supérieur à 100.
