@@ -66,3 +66,12 @@ plan B sont des exemples d'un autre étudiant (E07), pas les miennes.
 Aucun mot de passe dans le code ni dans Git ; seules la Loopback193 et le tenant
 Atlas-E93 sont créés ou supprimés ; GigabitEthernet1 n'est jamais modifiée ; sandboxes
 nettoyées après chaque séance.
+
+## Bonus : tests automatiques (pytest)
+
+Les tests tournent en mode plan B, sans sandbox ni mot de passe :
+
+    pip install -r requirements.txt
+    python -m pytest -v
+
+Ils vérifient l'inventaire, les règles d'alerte de santé, le tri des incidents et les conventions de nommage (Loopback, tenant, sous-réseau).
