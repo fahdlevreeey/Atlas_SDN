@@ -1,0 +1,137 @@
+---
+- name: Déployer le tenant Atlas-E93 sur l'APIC
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    etudiant: "E93"
+    tenant: "Atlas-{{ etudiant }}"
+    sous_reseau_passerelle: "10.193.1.1"
+    sous_reseau_masque: 24
+    apic_login: &apic_login
+      host: "{{ lookup('env', 'APIC_HOST') }}"
+      username: "{{ lookup('env', 'APIC_USER') }}"
+      password: "{{ lookup('env', 'APIC_PASSWORD') }}"
+      validate_certs: false
+
+  tasks:
+    - name: Tenant
+      cisco.aci.aci_tenant:
+        <<: *apic_login
+        tenant: "{{ tenant }}"
+        description: "Projet NetOps"
+        state: present
+
+    - name: VRF vrf-prod
+      cisco.aci.aci_vrf:
+        <<: *apic_login
+        tenant: "{{ tenant }}"
+        vrf: vrf-prod
+        state: present
+
+    - name: Bridge domain bd-boutique
+      cisco.aci.aci_bd:
+        <<: *apic_login
+        tenant: "{{ tenant }}"
+        bd: bd-boutique
+        vrf: vrf-prod
+        state: present
+
+    - name: Sous-réseau du bridge domain
+      cisco.aci.aci_bd_subnet:
+        <<: *apic_login
+        tenant: "{{ tenant }}"
+        bd: bd-boutique
+        gateway: "{{ sous_reseau_passerelle }}"
+        mask: "{{ sous_reseau_masque }}"
+        state: present
+
+    - name: Filtre postgresql
+      cisco.aci.aci_filter:
+        <<: *apic_login
+        tenant: "{{ tenant }}"
+        filter: postgresql
+        state: present
+
+    - name: Entrée de filtre tcp-5432
+      cisco.aci.aci_filter_entry:
+        <<: *apic_login
+        tenant: "{{ tenant }}"
+        filter: postgresql
+        entry: tcp-5432
+        ether_type: ip
+        ip_protocol: tcp
+        dst_port_start: 5432
+        dst_port_end: 5432
+        state: present
+
+    - name: Contrat web-vers-db
+      cisco.aci.aci_contract:
+        <<: *apic_login
+        tenant: "{{ tenant }}"
+        contract: web-vers-db
+        scope: context
+        state: present
+
+    - name: Sujet sql du contrat
+      cisco.aci.aci_contract_subject:
+        <<: *apic_login
+        tenant: "{{ tenant }}"
+        contract: web-vers-db
+        subject: sql
+        state: present
+
+    - name: Lier le filtre au sujet
+      cisco.aci.aci_contract_subject_to_filter:
+        <<: *apic_login
+        tenant: "{{ tenant }}"
+        contract: web-vers-db
+        subject: sql
+        filter: postgresql
+        state: present
+
+    - name: Profil applicatif boutique
+      cisco.aci.aci_ap:
+        <<: *apic_login
+        tenant: "{{ tenant }}"
+        ap: boutique
+        state: present
+
+    - name: EPG web
+      cisco.aci.aci_epg:
+        <<: *apic_login
+        tenant: "{{ tenant }}"
+        ap: boutique
+        epg: web
+        bd: bd-boutique
+        state: present
+
+    - name: EPG db
+      cisco.aci.aci_epg:
+        <<: *apic_login
+        tenant: "{{ tenant }}"
+        ap: boutique
+        epg: db
+        bd: bd-boutique
+        state: present
+
+    - name: web consomme le contrat
+      cisco.aci.aci_epg_to_contract:
+        <<: *apic_login
+        tenant: "{{ tenant }}"
+        ap: boutique
+        epg: web
+        contract: web-vers-db
+        contract_type: consumer
+        state: present
+
+    - name: db fournit le contrat
+      cisco.aci.aci_epg_to_contract:
+        <<: *apic_login
+        tenant: "{{ tenant }}"
+        ap: boutique
+        epg: db
+        contract: web-vers-db
+        contract_type: provider
+        state: present

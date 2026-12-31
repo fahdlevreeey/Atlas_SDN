@@ -1,0 +1,15 @@
+---
+- name: Supprimer le tenant Atlas-E93
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Tenant absent
+      cisco.aci.aci_tenant:
+        host: "{{ lookup('env', 'APIC_HOST') }}"
+        username: "{{ lookup('env', 'APIC_USER') }}"
+        password: "{{ lookup('env', 'APIC_PASSWORD') }}"
+        validate_certs: false
+        tenant: "Atlas-E93"
+        state: absent
