@@ -86,3 +86,17 @@ Le rapport `rapport_sante.md` est envoyé dans un espace Webex par l'API REST (b
 
        python sante.py
        python webex.py
+
+
+## Bonus : playbook Ansible (collection cisco.aci)
+
+Équivalent du niveau 4 : `ansible/deployer.yml` crée le tenant Atlas-E93,
+`ansible/supprimer.yml` le supprime. 
+
+Statut : Tester avec succes sur la VM Debian.
+
+    pip install ansible
+    ansible-galaxy collection install cisco.aci
+    export APIC_HOST=... APIC_USER=... APIC_PASSWORD=...
+    ansible-playbook ansible/deployer.yml
+    ansible-playbook ansible/supprimer.yml
