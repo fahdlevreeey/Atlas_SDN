@@ -75,3 +75,14 @@ Les tests tournent en mode plan B, sans sandbox ni mot de passe :
     python -m pytest -v
 
 Ils vérifient l'inventaire, les règles d'alerte de santé, le tri des incidents et les conventions de nommage (Loopback, tenant, sous-réseau).
+
+## Bonus : rapport de santé dans Webex
+
+Le rapport `rapport_sante.md` est envoyé dans un espace Webex par l'API REST (bot Webex).
+
+1. Créer un bot sur developer.webex.com, l'ajouter à un espace Webex.
+2. Renseigner `WEBEX_TOKEN` et `WEBEX_ROOM_ID` dans `.env` (voir `.env.exemple`).
+3. Générer puis envoyer le rapport :
+
+       python sante.py
+       python webex.py
